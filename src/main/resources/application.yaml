@@ -1,5 +1,7 @@
 server:
   port: 9090
+  servlet:
+    context-path: /api
 
 spring:
   application:
@@ -7,3 +9,12 @@ spring:
   ai:
     openai:
       api-key: sk-cba692ff4d314917a5508e11f24dba1d
+      base-url: https://api.deepseek.com
+      timeout: 30s
+      max-retries: 1
+      chat:
+        model: deepseek-v4-flash
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
