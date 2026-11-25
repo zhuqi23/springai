@@ -1,0 +1,9 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: springai
+  ai:
+    openai:
+      api-key: sk-cba692ff4d314917a5508e11f24dba1d
