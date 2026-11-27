@@ -18,3 +18,7 @@ spring:
 springdoc:
   api-docs:
     path: /v3/api-docs
+
+wx:
+  # 微信公众号后台「服务器配置」中填写的 Token，留空则跳过签名校验
+  token: ""

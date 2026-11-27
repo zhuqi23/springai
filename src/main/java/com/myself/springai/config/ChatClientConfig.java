@@ -14,7 +14,7 @@ public class ChatClientConfig {
 
     @Bean
     public ChatClient chatClient(ChatModel chatModel, WeatherTool weatherTool) {
-        ChatOptions options = chatModel.getDefaultOptions();
+        ChatOptions options = chatModel.getOptions();
         log.info("当前使用的聊天模型：{}", options.getModel());
         log.info("已将天气查询工具注册到 ChatClient");
 
