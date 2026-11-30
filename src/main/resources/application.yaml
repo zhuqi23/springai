@@ -6,14 +6,9 @@ server:
 spring:
   application:
     name: springai
-  ai:
-    openai:
-      api-key: sk-cba692ff4d314917a5508e11f24dba1d
-      base-url: https://api.deepseek.com
-      timeout: 30s
-      max-retries: 1
-      chat:
-        model: deepseek-v4-flash
+  profiles:
+    # AI 相关配置（spring.ai / ai）集中在 application-dev.yaml
+    active: dev
 
 springdoc:
   api-docs:

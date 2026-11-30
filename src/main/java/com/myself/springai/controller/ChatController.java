@@ -6,6 +6,9 @@ import com.myself.springai.service.ChatService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+
+import java.time.LocalTime;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,11 +29,10 @@ public class ChatController {
     @Operation(summary = "与 AI 对话", description = "将用户消息发送给当前配置的 AI 模型并返回回答。")
     @PostMapping(value = "/chat", produces = "application/json;charset=UTF-8")
     public Result<String> chat(@RequestBody StringDTO content) {
+        LocalTime startTime = LocalTime.now();
         log.info("收到聊天请求");
-
         Result<String> result = chatService.chat(content);
-
-        log.info("聊天请求处理完成");
+        log.info("聊天请求处理完成，耗时：{} ms", LocalTime.now().minusNanos(startTime.toNanoOfDay()).toNanoOfDay() / 1_000_000);
         return result;
     }
 }
