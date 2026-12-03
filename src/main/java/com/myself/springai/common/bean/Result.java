@@ -2,6 +2,7 @@ package com.myself.springai.common.bean;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import com.myself.springai.common.enums.ResultEnum;
 
 /**
  * 统一返回结果。
@@ -67,6 +68,10 @@ public class Result<T> {
 
     public static <T> Result<T> fail(String code, String message, T data) {
         return of(code, message, data);
+    }
+
+    public static <T> Result<T> fail(ResultEnum resultEnum) {
+        return of(resultEnum.getCode(), resultEnum.getMessage(), null);
     }
 
     /**

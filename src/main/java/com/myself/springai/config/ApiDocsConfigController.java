@@ -1,4 +1,4 @@
-package com.myself.springai.controller.config;
+package com.myself.springai.config;
 
 import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.web.bind.annotation.GetMapping;

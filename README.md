@@ -49,3 +49,66 @@
 
 ------
 输入撤回刚刚修改的操作
+
+
+### 配置
+
+##### 后端（src/main/resources）
+- `application.yaml`（公共配置）
+  - 端口 `9090`，`context-path: /api`，所有接口统一带 `/api` 前缀
+  - `spring.profiles.active: dev`，环境差异（数据源、密钥）集中在 `application-dev.yaml`
+  - SQL 初始化：启动时执行 `classpath:sql/schema.sql` + `classpath:sql/data.sql`（sql 子目录不在默认扫描位置，需显式指定）
+  - AI：OpenAI 兼容协议接入 DeepSeek，`chat.model: deepseek-v4-flash`，超时 30s
+  - 工具调用上限：单工具默认 3 次、`selectContent` 1 次、总调用 6 次，超限返回错误响应
+  - 接口文档：启动后访问 `http://localhost:9090/api/doc.html`（Knife4j）
+- `application-dev.yaml`（开发环境）
+  - 数据源：默认 H2 内存库（`jdbc:h2:mem:springai;MODE=MySQL`），重启数据清空
+  - AI 密钥：`spring.ai.openai.api-key`（填入自己的 key）、`base-url: https://api.deepseek.com`
+- 编译环境：JDK 27、Spring Boot 4.1.2、Spring AI 2.0.1
+
+```yaml
+# application-dev.yaml 关键项
+spring:
+  datasource:
+    url: jdbc:h2:mem:springai;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  ai:
+    openai:
+      api-key: <你的 DeepSeek API Key>
+      base-url: https://api.deepseek.com
+```
+
+##### 数据库
+- 默认：H2 内存库（MySQL 兼容模式），表结构见 `src/main/resources/sql/schema.sql`，启动自动建表并灌入 `data.sql`
+- 切换 Oracle：按 `schema.sql`（Oracle 12c+ 语法）手工建表，替换 `application-dev.yaml` 中的 url / driver / 账号密码即可
+- 四张表：`bill`（账单流水）、`category`（分类字典）、`merchant_category_mapping`（商户→分类规则缓存）、`bill_category`（账单↔分类关系）
+
+##### 前端（frontend）
+- 开发端口 `5173`，通过 Vite 代理转发：`/api` → `http://localhost:9090`，规避跨域
+- 后端必须运行在 `9090` 端口，否则需同步修改 `frontend/vite.config.js` 中的代理 target
+
+```js
+// vite.config.js
+server: {
+  port: 5173,
+  proxy: {
+    '/api': { target: 'http://localhost:9090', changeOrigin: true }
+  }
+}
+```
+
+
+### 运行
+##### 后端
+根据sql创建 Oracle 数据库，连接数据库，运行
+
+##### 前端
+cd e:\learn\springai\frontend
+npm.cmd install   # 已执行过
+npm.cmd run dev   # 访问 http://localhost:5173
+
+### todo
+用熔断使得模型不会一直循环
+用不同的模型，更轻量/专用/自己微调的，进行理解

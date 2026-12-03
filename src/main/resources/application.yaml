@@ -7,8 +7,28 @@ spring:
   application:
     name: springai
   profiles:
-    # AI 相关配置（spring.ai / ai）集中在 application-dev.yaml
+    # 数据库连接与 AI 密钥（api-key/base-url）集中在 application-dev.yaml
     active: dev
+  sql:
+    init:
+      mode: always
+      # resources/sql 子目录不在 Spring Boot 默认扫描位置（默认 classpath:schema.sql），必须显式指定
+      schema-locations: classpath:sql/schema.sql
+      data-locations: classpath:sql/data.sql
+  # AI：DeepSeek 通过 OpenAI 兼容协议接入，api-key/base-url 在 application-dev.yaml
+  ai:
+    openai:
+      timeout: 30s
+      max-retries: 1
+      chat:
+        model: deepseek-v4-flash
+    tools:
+      limits:
+        max-calls-per-tool-default: 3
+        max-calls-per-tool:
+          selectContent: 1                 # 查询工具每轮只允许调 1 次
+        max-total-tool-calls: 6
+        on-limit-exceeded: return-error-response   # 超限时返回错误响应，不抛异常
 
 springdoc:
   api-docs:
